@@ -1,0 +1,90 @@
+@base = http://localhost:3000/api/v1
+
+### Listar proyectos (sin filtros)
+GET {{base}}/proyectos
+
+### Listar proyectos con filtros y paginación
+GET {{base}}/proyectos?tipo=PLUSVALIA&estado=ACTIVO&page=1&limit=5
+
+### Crear proyecto (caso exitoso)
+POST {{base}}/proyectos
+Content-Type: application/json
+
+{
+  "promotorId": "promotor-001",
+  "titulo": "Edificio Residencial Norte",
+  "descripcion": "Proyecto de 20 apartamentos en zona norte de Bogotá con alta valorización esperada.",
+  "metaFinanciacion": 500000000,
+  "tipo": "PLUSVALIA"
+}
+
+### Crear proyecto (error: título muy corto)
+POST {{base}}/proyectos
+Content-Type: application/json
+
+{
+  "promotorId": "promotor-001",
+  "titulo": "Ed",
+  "descripcion": "Descripción válida con más de veinte caracteres.",
+  "metaFinanciacion": 500000000,
+  "tipo": "PLUSVALIA"
+}
+
+### Crear proyecto (error: tipo inválido)
+POST {{base}}/proyectos
+Content-Type: application/json
+
+{
+  "promotorId": "promotor-001",
+  "titulo": "Edificio Sur",
+  "descripcion": "Descripción válida con más de veinte caracteres.",
+  "metaFinanciacion": 500000000,
+  "tipo": "INVALIDO"
+}
+
+### Obtener proyecto por ID (reemplazar con ID real)
+GET {{base}}/proyectos/proj-1710000000000
+
+### Obtener proyecto (error: no existe)
+GET {{base}}/proyectos/proj-no-existe
+
+### Actualizar proyecto
+PATCH {{base}}/proyectos/proj-1710000000000
+Content-Type: application/json
+
+{
+  "titulo": "Edificio Residencial Norte Actualizado"
+}
+
+### Aprobar proyecto
+PATCH {{base}}/proyectos/proj-1710000000000/aprobar
+
+### Registrar inversión (caso exitoso)
+POST {{base}}/proyectos/proj-1710000000000/inversiones
+Content-Type: application/json
+
+{
+  "inversorId": "inversor-001",
+  "monto": 10000000
+}
+
+### Registrar inversión (error: monto menor al mínimo)
+POST {{base}}/proyectos/proj-1710000000000/inversiones
+Content-Type: application/json
+
+{
+  "inversorId": "inversor-001",
+  "monto": 100000
+}
+
+### Listar inversiones de un proyecto
+GET {{base}}/proyectos/proj-1710000000000/inversiones
+
+### Obtener inversión por ID (reemplazar con ID real)
+GET {{base}}/proyectos/proj-1710000000000/inversiones/inv-1710000000001
+
+### Cancelar inversión
+PATCH {{base}}/proyectos/proj-1710000000000/inversiones/inv-1710000000001/cancelar
+
+### Eliminar proyecto
+DELETE {{base}}/proyectos/proj-1710000000000

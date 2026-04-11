@@ -1,0 +1,494 @@
+openapi: 3.0.3
+info:
+  title: Crowdfunding Inmobiliario API
+  version: 1.0.0
+  description: API REST para gestión de proyectos de inversión inmobiliaria colectiva.
+
+servers:
+  - url: http://localhost:3000/api/v1
+
+tags:
+  - name: Proyectos
+    description: Gestión de proyectos inmobiliarios
+  - name: Inversiones
+    description: Inversiones dentro de un proyecto
+
+paths:
+  /proyectos:
+    get:
+      tags: [Proyectos]
+      summary: Listar proyectos
+      parameters:
+        - name: tipo
+          in: query
+          schema:
+            type: string
+            enum: [ARRIENDO, VENTA, PLUSVALIA]
+        - name: estado
+          in: query
+          schema:
+            type: string
+            enum: [BORRADOR, ACTIVO, FINANCIADO]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Lista paginada de proyectos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProyectos'
+              example:
+                success: true
+                data:
+                  - id: proj-1710000000000
+                    promotorId: promotor-001
+                    titulo: Edificio Residencial Norte
+                    descripcion: Proyecto de 20 apartamentos en zona norte de Bogotá
+                    metaFinanciacion: 500000000
+                    montoRecaudado: 150000000
+                    estado: ACTIVO
+                    tipo: PLUSVALIA
+                meta:
+                  pagination:
+                    page: 1
+                    limit: 10
+                    total: 1
+                    totalPages: 1
+                    hasNext: false
+                    hasPrev: false
+                timestamp: '2026-02-15T10:30:00.000Z'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags: [Proyectos]
+      summary: Publicar un proyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProyectoInput'
+            example:
+              promotorId: promotor-001
+              titulo: Edificio Residencial Norte
+              descripcion: Proyecto de 20 apartamentos en zona norte de Bogotá con alta valorización esperada.
+              metaFinanciacion: 500000000
+              tipo: PLUSVALIA
+      responses:
+        '201':
+          description: Proyecto creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessProyecto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /proyectos/{id}:
+    get:
+      tags: [Proyectos]
+      summary: Obtener un proyecto por ID
+      parameters:
+        - $ref: '#/components/parameters/ProyectoId'
+      responses:
+        '200':
+          description: Proyecto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessProyecto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags: [Proyectos]
+      summary: Actualizar campos de un proyecto en estado BORRADOR
+      parameters:
+        - $ref: '#/components/parameters/ProyectoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProyectoUpdate'
+      responses:
+        '200':
+          description: Proyecto actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessProyecto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+    delete:
+      tags: [Proyectos]
+      summary: Eliminar un proyecto en estado BORRADOR
+      parameters:
+        - $ref: '#/components/parameters/ProyectoId'
+      responses:
+        '204':
+          description: Proyecto eliminado
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /proyectos/{id}/aprobar:
+    patch:
+      tags: [Proyectos]
+      summary: Aprobar un proyecto (cambia estado a ACTIVO)
+      parameters:
+        - $ref: '#/components/parameters/ProyectoId'
+      responses:
+        '200':
+          description: Proyecto aprobado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessProyecto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /proyectos/{id}/inversiones:
+    get:
+      tags: [Inversiones]
+      summary: Listar inversiones de un proyecto
+      parameters:
+        - $ref: '#/components/parameters/ProyectoId'
+      responses:
+        '200':
+          description: Lista de inversiones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessInversiones'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    post:
+      tags: [Inversiones]
+      summary: Registrar una inversión en un proyecto
+      parameters:
+        - $ref: '#/components/parameters/ProyectoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InversionInput'
+            example:
+              inversorId: inversor-001
+              monto: 10000000
+      responses:
+        '201':
+          description: Inversión registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessInversion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /proyectos/{id}/inversiones/{invId}:
+    get:
+      tags: [Inversiones]
+      summary: Obtener una inversión por ID
+      parameters:
+        - $ref: '#/components/parameters/ProyectoId'
+        - $ref: '#/components/parameters/InversionId'
+      responses:
+        '200':
+          description: Inversión encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessInversion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /proyectos/{id}/inversiones/{invId}/cancelar:
+    patch:
+      tags: [Inversiones]
+      summary: Cancelar una inversión activa
+      parameters:
+        - $ref: '#/components/parameters/ProyectoId'
+        - $ref: '#/components/parameters/InversionId'
+      responses:
+        '200':
+          description: Inversión cancelada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessInversion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+components:
+  parameters:
+    ProyectoId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+      example: proj-1710000000000
+
+    InversionId:
+      name: invId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: inv-1710000000001
+
+  schemas:
+    Proyecto:
+      type: object
+      properties:
+        id:
+          type: string
+        promotorId:
+          type: string
+        titulo:
+          type: string
+        descripcion:
+          type: string
+        metaFinanciacion:
+          type: number
+        montoRecaudado:
+          type: number
+        estado:
+          type: string
+          enum: [BORRADOR, ACTIVO, FINANCIADO]
+        tipo:
+          type: string
+          enum: [ARRIENDO, VENTA, PLUSVALIA]
+
+    ProyectoInput:
+      type: object
+      required: [promotorId, titulo, descripcion, metaFinanciacion, tipo]
+      properties:
+        promotorId:
+          type: string
+        titulo:
+          type: string
+          minLength: 5
+        descripcion:
+          type: string
+          minLength: 20
+        metaFinanciacion:
+          type: number
+          minimum: 10000000
+        tipo:
+          type: string
+          enum: [ARRIENDO, VENTA, PLUSVALIA]
+
+    ProyectoUpdate:
+      type: object
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+        descripcion:
+          type: string
+          minLength: 20
+        metaFinanciacion:
+          type: number
+          minimum: 10000000
+        tipo:
+          type: string
+          enum: [ARRIENDO, VENTA, PLUSVALIA]
+
+    Inversion:
+      type: object
+      properties:
+        id:
+          type: string
+        inversorId:
+          type: string
+        proyectoId:
+          type: string
+        monto:
+          type: number
+        porcentajeParticipacion:
+          type: number
+        fecha:
+          type: string
+          format: date-time
+        estado:
+          type: string
+          enum: [ACTIVA, CANCELADA]
+
+    InversionInput:
+      type: object
+      required: [inversorId, monto]
+      properties:
+        inversorId:
+          type: string
+        monto:
+          type: number
+          minimum: 500000
+
+    SuccessProyecto:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/Proyecto'
+        timestamp:
+          type: string
+          format: date-time
+
+    SuccessInversion:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/Inversion'
+        timestamp:
+          type: string
+          format: date-time
+
+    SuccessInversiones:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Inversion'
+        timestamp:
+          type: string
+          format: date-time
+
+    PaginatedProyectos:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Proyecto'
+        meta:
+          type: object
+          properties:
+            pagination:
+              type: object
+              properties:
+                page:
+                  type: integer
+                limit:
+                  type: integer
+                total:
+                  type: integer
+                totalPages:
+                  type: integer
+                hasNext:
+                  type: boolean
+                hasPrev:
+                  type: boolean
+        timestamp:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+            statusCode:
+              type: integer
+        timestamp:
+          type: string
+          format: date-time
+
+  responses:
+    BadRequest:
+      description: Error de validación
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              message: El título debe tener al menos 5 caracteres
+              statusCode: 400
+            timestamp: '2026-02-15T10:30:00.000Z'
+
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              message: Proyecto proj-123 no encontrado
+              statusCode: 404
+            timestamp: '2026-02-15T10:30:00.000Z'
+
+    Conflict:
+      description: Conflicto con el estado actual del recurso
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              message: Solo se pueden editar proyectos en estado BORRADOR
+              statusCode: 409
+            timestamp: '2026-02-15T10:30:00.000Z'
+
+    InternalError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              message: Error interno del servidor
+              statusCode: 500
+            timestamp: '2026-02-15T10:30:00.000Z'

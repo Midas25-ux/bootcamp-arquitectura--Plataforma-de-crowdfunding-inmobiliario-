@@ -1,0 +1,13 @@
+{
+  "name": "crowdfunding-inmobiliario-week02",
+  "version": "1.0.0",
+  "description": "Semana 02 - Principios SOLID aplicados al dominio de Crowdfunding Inmobiliario",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
+  }
+}

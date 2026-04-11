@@ -1,0 +1,15 @@
+{
+  "name": "crowdfunding-inmobiliario-week05",
+  "version": "1.0.0",
+  "description": "Semana 05 - Refactorización con patrones de diseño",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "swagger-ui-express": "^5.0.0",
+    "yamljs": "^0.3.0"
+  }
+}
